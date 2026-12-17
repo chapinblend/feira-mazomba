@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Feira Mazomba">
+<title>Feira Recanto Mazomba</title>
+<meta name="claude:search" content="Aplicativo de caixa para feirante: cadastro de produtos com foto, preço por unidade, quilo ou grama e estoque. Na feira, marca os produtos do pedido, ajusta quantidades, dá desconto, escolhe dinheiro, cartão ou Pix e calcula o troco. Gera relatórios do dia, do mês e do ano em planilha. Funciona sem internet, nas cores verde, creme e amarelo.">
+<meta name="theme-color" content="#37472A">
+<style>
+:root{--mata:#37472A;--verde:#6E8B3D;--verde2:#4E6B30;--ama:#E4AD3E;--terra:#BE6E3D;--creme:#F8F2E4;--creme2:#F1E8D6;--papel:#FBF6EA;--tinta:#34281C;--cinza:#7a6f62;--linha:#e2d7c1;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--creme);color:var(--tinta);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--ama);outline-offset:2px}
+header{background:var(--mata);color:var(--papel);padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+header svg{width:42px;height:42px;flex:none;background:var(--papel);border-radius:50%;padding:3px}
+header h1{font-size:20px}
+header small{display:block;font-size:13px;opacity:.85;margin-top:2px}
+.chip{margin-left:auto;font-size:12px;padding:5px 10px;border-radius:99px;background:var(--verde2);white-space:nowrap}
+.chip.off{background:var(--terra)}
+main{max-width:760px;margin:0 auto;padding:14px 14px 170px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--papel);border-top:1px solid var(--linha);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{padding:8px 2px 9px;font-size:12px;color:var(--cinza);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--mata);font-weight:700}
+nav button.on svg{color:var(--verde)}
+.titulo{display:flex;align-items:center;gap:10px;margin:4px 0 12px;flex-wrap:wrap}
+.titulo h2{font-size:24px;color:var(--mata);margin-right:auto}
+.btn{background:var(--verde);color:#fff;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:600}
+.btn.esc{background:var(--mata)}
+.btn.ama{background:var(--ama);color:var(--tinta)}
+.btn.ter{background:var(--terra)}
+.btn.cl{background:var(--papel);color:var(--mata);border:1.5px solid var(--linha)}
+.btn.full{width:100%}
+.btn:disabled{opacity:.45}
+.card{background:var(--papel);border:1px solid var(--linha);border-radius:16px;padding:14px;margin-bottom:12px}
+input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--linha);border-radius:10px;background:#fff;font-size:16px;min-height:44px}
+textarea{min-height:70px;resize:vertical}
+label{display:block;font-size:14px;font-weight:600;color:var(--mata);margin:10px 0 4px}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+.busca{margin-bottom:12px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.prod{background:var(--papel);border:2px solid var(--linha);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.prod.sel{border-color:var(--verde);box-shadow:0 0 0 2px var(--verde) inset}
+.prod .ft{aspect-ratio:4/3;background:var(--creme2);display:grid;place-items:center;font:700 34px Georgia,serif;color:var(--verde);width:100%}
+.prod .ft img{width:100%;height:100%;object-fit:cover;display:block}
+.prod .tx{padding:8px 10px 10px;text-align:left;width:100%}
+.prod b{display:block;font-size:15px;line-height:1.2}
+.prod .pr{color:var(--verde2);font-weight:700;font-size:14px}
+.prod .rs{font-size:12px;color:var(--cinza)}
+.rs.neg{color:var(--terra);font-weight:700}
+.marca{position:absolute;top:8px;left:8px;width:28px;height:28px;border-radius:8px;background:#fffd;border:2px solid var(--verde);display:grid;place-items:center;color:#fff}
+.sel .marca{background:var(--verde)}
+.step{display:flex;align-items:center;border-top:1px solid var(--linha)}
+.step button{width:48px;height:46px;font-size:26px;font-weight:700;color:var(--mata);flex:none}
+.step .q{flex:1;text-align:center;font-weight:700;font-size:15px;padding:12px 0}
+.carrinho{position:fixed;left:0;right:0;bottom:calc(57px + env(safe-area-inset-bottom));z-index:5;padding:8px 12px;pointer-events:none}
+.carrinho div{max-width:740px;margin:0 auto;background:var(--mata);color:#fff;border-radius:16px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;pointer-events:auto;box-shadow:0 6px 20px #0003}
+.carrinho .tot{font:700 22px Georgia,serif}
+.carrinho small{display:block;font-size:12px;opacity:.85}
+.carrinho .btn{margin-left:auto;background:var(--ama);color:var(--tinta)}
+.lista .it{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--linha)}
+.lista .it:last-child{border:0}
+.mini{width:56px;height:56px;border-radius:12px;background:var(--creme2);flex:none;overflow:hidden;display:grid;place-items:center;font:700 22px Georgia,serif;color:var(--verde)}
+.mini img{width:100%;height:100%;object-fit:cover}
+.it .info{flex:1}
+.it .info b{display:block}
+.it .info span{font-size:13px;color:var(--cinza)}
+.vazio{text-align:center;color:var(--cinza);padding:30px 10px}
+.vazio svg{width:90px;height:90px;display:block;margin:0 auto 8px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--papel);border:1px solid var(--linha);border-radius:14px;padding:12px}
+.kpi span{font-size:13px;color:var(--cinza);display:block}
+.kpi b{font:700 24px Georgia,serif;color:var(--mata)}
+.kpi.big{grid-column:1/-1;background:var(--mata);border:0;color:#fff}
+.kpi.big span{color:#e8eed9}.kpi.big b{color:#fff;font-size:34px}
+.barra{height:10px;border-radius:5px;background:var(--creme2);overflow:hidden;margin-top:4px}
+.barra i{display:block;height:100%;background:var(--verde)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--linha);text-align:left}
+th{font-size:12px;color:var(--cinza);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+.abas{display:flex;gap:6px;background:var(--creme2);padding:4px;border-radius:12px;margin-bottom:12px}
+.abas button{flex:1;padding:10px;border-radius:9px;font-weight:600;color:var(--cinza);min-height:44px}
+.abas button.on{background:var(--papel);color:var(--mata);box-shadow:0 1px 3px #0002}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button{border:2px solid var(--linha);background:#fff;border-radius:12px;padding:12px 4px;font-weight:700;min-height:52px}
+.seg button.on{border-color:var(--verde);background:#eef3e4;color:var(--mata)}
+.notas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.notas button{background:var(--creme2);border-radius:10px;padding:9px 12px;font-weight:600;min-height:40px}
+.troco{margin-top:10px;padding:12px;border-radius:12px;background:#eef3e4;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.troco b{font:700 26px Georgia,serif;color:var(--mata)}
+.troco.falta{background:#f7e3d6}.troco.falta b{color:var(--terra)}
+.fundo{position:fixed;inset:0;background:#2a2016aa;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.folha{background:var(--creme);width:100%;max-width:760px;max-height:94vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.folha h3{font-size:22px;color:var(--mata);margin-bottom:10px}
+.folha .acoes{display:flex;gap:10px;margin-top:16px;position:sticky;bottom:-18px;background:var(--creme);padding:10px 0}
+.folha .acoes .btn{flex:1}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 76px);transform:translateX(-50%);background:var(--tinta);color:#fff;padding:10px 16px;border-radius:12px;z-index:30;font-size:15px;max-width:90vw;text-align:center}
+.lin{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
+.lin.tot{font-weight:700;font-size:18px;border-top:1px solid var(--linha);margin-top:6px;padding-top:8px}
+.fotoin{display:flex;gap:12px;align-items:center}
+.fotoin .mini{width:96px;height:96px}
+.dica{font-size:13px;color:var(--cinza);margin-top:4px}
+.ok{color:var(--verde2)}.ruim{color:var(--terra)}
+.tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--creme2);color:var(--mata);margin-left:6px;vertical-align:2px}
+.vitem{padding:10px 0;border-bottom:1px solid var(--linha)}
+.vitem .row{gap:8px}
+.engr{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--papel);position:relative;margin-right:-6px}
+.engr svg{width:26px;height:26px;background:none;padding:0}
+.engr.pend::after,.engr.erro::after,.engr.ok::after{content:'';position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:var(--ama);border:2px solid var(--mata)}
+.engr.erro::after{background:var(--terra)}.engr.ok::after{background:#9fc26a}
+.chk{display:flex;gap:10px;align-items:center;font-weight:600;color:var(--tinta);margin:12px 0 0}
+.chk input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--verde)}
+.codigo{font:700 15px/1.4 ui-monospace,Consolas,monospace;word-break:break-all;background:#fff;border:1.5px dashed var(--verde);border-radius:12px;padding:12px;color:var(--mata);user-select:all}
+.estado{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:#eef3e4;margin:8px 0;font-weight:600}
+.estado.pend{background:#fbf0d6}.estado.erro{background:#f7e3d6;color:var(--terra)}
+.estado i{width:12px;height:12px;border-radius:50%;background:#7fa14a;flex:none}.estado.pend i{background:var(--ama)}.estado.erro i{background:var(--terra)}
+@media (min-width:600px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (prefers-reduced-motion:no-preference){.folha{animation:sobe .18s ease-out}@keyframes sobe{from{transform:translateY(30px);opacity:.6}}}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 120 120" aria-hidden="true"><line x1="8" y1="104" x2="112" y2="104" stroke="#BE6E3D" stroke-width="5" stroke-linecap="round"/><path d="M50,86 Q30,90 12,102 Q28,98 46,92 Q52,90 50,86 Z" fill="#37472A"/><path d="M52,90 Q34,98 20,112 Q36,104 50,96 Q54,93 52,90 Z" fill="#BE6E3D"/><path d="M85,50 C95,60 96,78 82,90 C68,100 44,98 38,82 C34,70 42,54 60,48 C70,45 80,44 85,50 Z" fill="#6E8B3D"/><circle cx="88" cy="42" r="18" fill="#6E8B3D"/><path d="M78,58 C84,68 82,84 68,92 C58,97 46,93 44,82 C43,74 50,64 60,60 C67,57 74,55 78,58 Z" fill="#E4AD3E"/><path d="M76,58 C70,66 68,78 74,88 C64,86 56,76 58,64 C60,54 70,52 76,58 Z" fill="#4E6B30"/><ellipse cx="93" cy="44" rx="9" ry="10" fill="#FBF6EA"/><circle cx="95" cy="41" r="2.2" fill="#34281C"/><path d="M104,44 L114,40 L104,48 Z" fill="#BE6E3D"/></svg>
+<div><h1>Recanto Mazomba</h1><small>Caixa da feira</small></div>
+<span class="chip off" id="chip">Feira fechada</span>
+<button class="engr" id="engr" aria-label="Configurações e sincronização"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+</header>
+<main id="tela"><p class="vazio">Carregando…</p></main>
+<div class="carrinho" id="carrinho" hidden></div>
+<nav id="nav">
+<button data-t="vender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>Vender</button>
+<button data-t="feira"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l2-6h14l2 6"/><path d="M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 13v7h14v-7"/></svg>Feira</button>
+<button data-t="produtos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Produtos</button>
+<button data-t="relatorios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Relatórios</button>
+<button data-t="mais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>Backup</button>
+</nav>
+<input type="file" id="arqFoto" accept="image/*" hidden>
+<input type="file" id="arqBackup" accept=".json,application/json" hidden>
+<script>
+{
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const R=v=>(Math.round((+v||0)*100)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dataBR=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
+const hora=ts=>new Date(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const num=s=>{s=String(s??'').trim().replace(/\s|R\$/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const v=parseFloat(s);return isFinite(v)?v:0};
+const dec=(v,c=2)=>(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:c});
+const MED={un:{nome:'Unidade',por:'un',fator:1},kg:{nome:'Quilo',por:'kg',fator:1000},g:{nome:'Grama',por:'g',fator:1}};
+const fator=p=>MED[p.medida||'un'].fator;
+const precoBase=p=>(+p.preco||0)/fator(p);            // preço por un ou por grama
+const passo=p=>p.medida==='un'?1:(+p.passo||(p.medida==='kg'?100:10));
+const qtd=(p,q)=>{if(!p||p.medida==='un'||!p.medida)return dec(q,3)+' un';return q>=1000||p.medida==='kg'&&q>=1000?dec(q/1000,3)+' kg':dec(q,1)+' g'};
+const precoTx=p=>R(p.preco)+' / '+MED[p.medida||'un'].por;
+const inicial=n=>esc((n||'?').trim().charAt(0).toUpperCase());
+const foto=(p,cl='')=>p&&p.foto?`<img src="${p.foto}" alt="">`:inicial(p&&p.nome);
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+
+/* ---------- banco de dados (IndexedDB, com reserva em memória) ---------- */
+const VERSAO='1.1';
+const LOJAS=['produtos','vendas','dias','cfg','movs','fila'];
+const SINC=['produtos','vendas','dias','movs'];          // o que vai para o servidor
+const NOME_DB='feira-mazomba'+(new URLSearchParams(location.search).get('db')||'');
+let db=null;
+function abrirDB(){return new Promise(ok=>{try{const r=indexedDB.open(NOME_DB,2);r.onupgradeneeded=()=>{for(const s of LOJAS)if(!r.result.objectStoreNames.contains(s))r.result.createObjectStore(s,{keyPath:s==='fila'?'k':'id'})};r.onsuccess=()=>{db=r.result;ok()};r.onerror=()=>ok()}catch(e){ok()}})}
+function todos(s){return new Promise(ok=>{if(!db)return ok([]);try{const q=db.transaction(s).objectStore(s).getAll();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([])}catch(e){ok([])}})}
+function pega(s,id){return new Promise(ok=>{if(!db)return ok(null);try{const q=db.transaction(s).objectStore(s).get(id);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)}catch(e){ok(null)}})}
+/* grava: carimba a hora da alteração e, se o celular estiver conectado, põe na fila de envio. bruto=true é para o que veio do servidor */
+function grava(s,o,bruto){const vai=!bruto&&SINC.includes(s);if(vai)o.atualizado=Math.max(Date.now(),(o.atualizado||0)+1);if(!db)return Promise.resolve();const fila=vai&&!!LOC.token;
+  return new Promise(ok=>{try{const t=db.transaction(fila?[s,'fila']:[s],'readwrite');t.objectStore(s).put(o);if(fila)t.objectStore('fila').put({k:s+'|'+o.id,t:s,id:o.id});t.oncomplete=()=>{ok();if(fila){pendentes++;marcaEngrenagem();agendaSinc()}};t.onerror=()=>{toast('Não consegui salvar');ok()}}catch(e){ok()}})}
+/* exclusão que também apaga nos outros celulares */
+function some(s,id){return grava(s,{id,apagado:true})}
+function apaga(s,id){if(!db)return Promise.resolve();return new Promise(ok=>{try{const t=db.transaction(s,'readwrite');t.objectStore(s).delete(id);t.oncomplete=ok;t.onerror=ok}catch(e){ok()}})}
+function limpa(s){if(!db)return Promise.resolve();return new Promise(ok=>{try{const t=db.transaction(s,'readwrite');t.objectStore(s).clear();t.oncomplete=ok;t.onerror=ok}catch(e){ok()}})}
+
+let P=[],V=[],D=[],M=[],CFG={id:'cfg',feiras:[]};
+let LOC={id:'local',aparelho:'',nome:'',url:'',token:'',papel:'',desde:0,ultima:0,erro:''};   // só deste celular, não sincroniza
+const S={tela:'vender',busca:'',cart:{},precos:{},todos:false,rel:'dia',relDia:'',relMes:hoje().slice(0,7),relAno:hoje().slice(0,4),editP:null};
+const prod=id=>P.find(p=>p.id===id);
+const aberto=()=>D.filter(d=>!d.fechado).sort((a,b)=>b.abertaEm-a.abertaEm)[0];
+const vendasDia=id=>V.filter(v=>v.diaId===id&&!v.cancelada);
+const vendasValidas=()=>{const ok=new Set(D.map(d=>d.id));return V.filter(v=>!v.cancelada&&ok.has(v.diaId))};
+const admin=()=>!LOC.token||LOC.papel==='admin';
+/* estoque = entradas e ajustes (movimentos) − vendas. Assim vários celulares vendendo ao mesmo tempo nunca se atropelam */
+let EST=null;
+function estoque(pid){if(!EST){EST={};for(const m of M)EST[m.pid]=(EST[m.pid]||0)+(+m.delta||0);for(const v of vendasValidas())for(const i of v.itens)EST[i.pid]=(EST[i.pid]||0)-i.qtd}return +(EST[pid]||0).toFixed(3)}
+async function mov(pid,delta,motivo){delta=+(+delta).toFixed(3);if(!delta)return;const m={id:uid(),pid,delta,ts:Date.now(),motivo};M.push(m);EST=null;await grava('movs',m)}
+/* versão 1.0 guardava o estoque dentro do produto: transforma em movimento inicial */
+async function migraEstoque(prods,vendas){for(const p of prods){if(p.estoque==null||M.some(m=>m.pid===p.id))continue;let vend=0;for(const v of vendas)if(!v.cancelada)for(const i of v.itens)if(i.pid===p.id)vend+=i.qtd;await mov(p.id,(+p.estoque||0)+vend,'estoque inicial')}}
+function vendidoNoDia(dia,pid){let q=0;for(const v of vendasDia(dia.id))for(const i of v.itens)if(i.pid===pid)q+=i.qtd;return q}
+function ordenados(){return [...P].sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'))}
+
+/* ---------- diálogo ---------- */
+function folha(html,montar){const f=document.createElement('div');f.className='fundo';f.innerHTML=`<div class="folha" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(f);const fecha=()=>{f.remove();if(renderPendente)setTimeout(()=>{if(renderPendente)reRender()},0)};f.addEventListener('click',e=>{if(e.target===f)fecha()});montar&&montar(f.firstChild,fecha);return fecha}
+function pergunta(titulo,texto,sim='Confirmar',cl='ter'){return new Promise(ok=>{folha(`<h3>${esc(titulo)}</h3><p>${esc(texto)}</p><div class="acoes"><button class="btn cl" data-r="0">Voltar</button><button class="btn ${cl}" data-r="1">${esc(sim)}</button></div>`,(el,fecha)=>{el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{fecha();ok(b.dataset.r==='1')})})})}
+function pedeNumero(titulo,valor,sufixo,dica=''){return new Promise(ok=>{folha(`<h3>${esc(titulo)}</h3><div class="row"><input id="pn" inputmode="decimal" value="${esc(valor)}"><span style="flex:none;font-weight:700">${esc(sufixo)}</span></div>${dica?`<p class="dica">${esc(dica)}</p>`:''}<div class="acoes"><button class="btn cl" data-r="0">Cancelar</button><button class="btn" data-r="1">OK</button></div>`,(el,fecha)=>{const i=el.querySelector('#pn');setTimeout(()=>{i.focus();i.select()},50);const fim=r=>{fecha();ok(r?num(i.value):null)};el.querySelector('[data-r="0"]').onclick=()=>fim(0);el.querySelector('[data-r="1"]').onclick=()=>fim(1);i.onkeydown=e=>{if(e.key==='Enter')fim(1)}})})}
+
+/* ---------- arquivos: salvar no celular / enviar ---------- */
+const APP=()=>window.Android&&typeof Android.salvar==='function';
+function baixar(nome,mime,texto){
+  if(APP()){try{const r=Android.salvar(nome,mime,texto);toast(r||'Arquivo salvo em Downloads');return}catch(e){toast('Erro ao salvar')}}
+  try{const b=new Blob([texto],{type:mime});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);mostraTexto(nome,texto,true)}catch(e){mostraTexto(nome,texto)}
+}
+async function enviar(nome,mime,texto){
+  if(APP()){try{Android.compartilhar(nome,mime,texto);return}catch(e){}}
+  try{const f=new File([texto],nome,{type:mime});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nome});return}}catch(e){if(e&&e.name==='AbortError')return}
+  mostraTexto(nome,texto)
+}
+function mostraTexto(nome,texto,talvez){if(texto.length>400000&&talvez)return;folha(`<h3>${esc(nome)}</h3><p class="dica">${talvez?'Se o arquivo não baixou, copie o conteúdo abaixo e cole numa planilha ou num arquivo de texto.':'Este navegador não deixa salvar arquivos. Copie o conteúdo abaixo e cole numa planilha ou num arquivo de texto.'}</p><textarea id="tx" style="min-height:220px;font:13px monospace" readonly></textarea><div class="acoes"><button class="btn cl" data-f>Fechar</button><button class="btn" data-c>Copiar</button></div>`,(el,fecha)=>{el.querySelector('#tx').value=texto;el.querySelector('[data-f]').onclick=fecha;el.querySelector('[data-c]').onclick=async()=>{try{await navigator.clipboard.writeText(texto);toast('Copiado')}catch(e){el.querySelector('#tx').select();toast('Selecionado: use copiar do teclado')}}})}
+function botoesArquivo(id){return `<div class="row" style="margin-top:10px"><button class="btn cl" data-salvar="${id}">Salvar no celular</button><button class="btn esc" data-enviar="${id}">Enviar (Drive, WhatsApp…)</button></div>`}
+const ARQ={};
+function ligaArquivos(raiz){raiz.querySelectorAll('[data-salvar]').forEach(b=>b.onclick=()=>{const a=ARQ[b.dataset.salvar]();baixar(a.nome,a.mime,a.texto)});raiz.querySelectorAll('[data-enviar]').forEach(b=>b.onclick=()=>{const a=ARQ[b.dataset.enviar]();enviar(a.nome,a.mime,a.texto)})}
+
+/* ---------- planilhas (CSV para Excel em português) ---------- */
+const cel=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const n2=v=>(Math.round((+v||0)*100)/100).toFixed(2).replace('.',',');
+const nq=(i)=>i.medida==='un'||!i.medida?String(i.qtd).replace('.',','):String(+(i.qtd/(i.medida==='kg'?1000:1)).toFixed(3)).replace('.',',');
+function csv(linhas){return '﻿'+linhas.map(l=>l.map(cel).join(';')).join('\r\n')}
+function csvItens(vs){const L=[['Data','Hora','Feira','Venda','Produto','Medida','Quantidade','Preço unitário (R$)','Subtotal (R$)','Valor com desconto (R$)','Pagamento']];
+  for(const v of vs){const d=D.find(x=>x.id===v.diaId);for(const i of v.itens)L.push([dataBR(d?d.data:''),hora(v.ts),d?d.feira:'',v.n||'',i.nome,MED[i.medida||'un'].por,nq(i),n2(i.preco),n2(i.sub),n2(i.valor),PAG[v.pag]||v.pag])}
+  return csv(L)}
+function csvResumo(titulo,vs,dia){const a=agrega(vs);const L=[[titulo],[],['Total vendido (R$)',n2(a.total)],['Número de vendas',a.n],['Descontos dados (R$)',n2(a.desc)],...Object.keys(PAG).map(k=>['Recebido em '+PAG[k]+' (R$)',n2(a.pag[k]||0)]),[],['Produto','Medida','Quantidade vendida','Valor (R$)'].concat(dia?['Levou','Sobrou']:[])];
+  for(const r of a.prods){const p=prod(r.pid)||r;const lin=[r.nome,MED[r.medida||'un'].por,nq({medida:r.medida,qtd:r.qtd}),n2(r.valor)];if(dia){const lev=dia.levou[r.pid]||0;lin.push(nq({medida:r.medida,qtd:lev}),nq({medida:r.medida,qtd:lev-r.qtd}))}L.push(lin)}
+  if(dia)for(const pid in dia.levou){if(!a.prods.find(r=>r.pid===pid)&&dia.levou[pid]>0){const p=prod(pid);if(p)L.push([p.nome,MED[p.medida||'un'].por,'0','0,00',nq({medida:p.medida,qtd:dia.levou[pid]}),nq({medida:p.medida,qtd:dia.levou[pid]})])}}
+  return csv(L)}
+const PAG={dinheiro:'Dinheiro',cartao:'Cartão',pix:'Pix'};
+function agrega(vs){const a={total:0,n:vs.length,desc:0,pag:{},prods:[]};const m={};
+  for(const v of vs){a.total+=v.total;a.desc+=v.desc||0;a.pag[v.pag]=(a.pag[v.pag]||0)+v.total;for(const i of v.itens){const r=m[i.pid]||(m[i.pid]={pid:i.pid,nome:i.nome,medida:i.medida,qtd:0,valor:0});r.qtd+=i.qtd;r.valor+=i.valor}}
+  a.prods=Object.values(m).sort((x,y)=>y.valor-x.valor);return a}
+
+/* ---------- navegação ---------- */
+function vai(t){if(!admin()&&(t==='relatorios'||t==='mais'))t='vender';S.tela=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));render();scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>vai(b.dataset.t));
+$('#engr').onclick=()=>vai('config');
+function chip(){const d=aberto(),c=$('#chip');c.className='chip'+(d?'':' off');c.textContent=d?(d.feira||'Feira')+' · '+dataBR(d.data).slice(0,5):'Feira fechada'}
+function menu(){const adm=admin();let n=0;document.querySelectorAll('nav button').forEach(b=>{const so=b.dataset.t==='relatorios'||b.dataset.t==='mais';b.hidden=so&&!adm;if(!b.hidden)n++});$('#nav').style.gridTemplateColumns=`repeat(${n},1fr)`}
+let renderPendente=false;
+function render(){EST=null;renderPendente=false;menu();marcaEngrenagem();chip();if(!admin()&&(S.tela==='relatorios'||S.tela==='mais'))S.tela='vender';const T={vender:tVender,feira:tFeira,produtos:tProdutos,relatorios:tRel,mais:tMais,config:tConfig};T[S.tela]();barra()}
+/* dados novos chegaram de outro celular: redesenha sem atrapalhar quem está digitando */
+function reRender(){const a=document.activeElement;if(document.querySelector('.fundo')||a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){renderPendente=true;return}render()}
+const ilus=`<svg viewBox="-4 -4 128 128" aria-hidden="true"><circle cx="60" cy="60" r="62" fill="#F1E8D6"/><line x1="8" y1="104" x2="112" y2="104" stroke="#BE6E3D" stroke-width="5" stroke-linecap="round"/><path d="M50,86 Q30,90 12,102 Q28,98 46,92 Q52,90 50,86 Z" fill="#37472A"/><path d="M52,90 Q34,98 20,112 Q36,104 50,96 Q54,93 52,90 Z" fill="#BE6E3D"/><path d="M85,50 C95,60 96,78 82,90 C68,100 44,98 38,82 C34,70 42,54 60,48 C70,45 80,44 85,50 Z" fill="#6E8B3D"/><circle cx="88" cy="42" r="18" fill="#6E8B3D"/><path d="M78,58 C84,68 82,84 68,92 C58,97 46,93 44,82 C43,74 50,64 60,60 C67,57 74,55 78,58 Z" fill="#E4AD3E"/><path d="M76,58 C70,66 68,78 74,88 C64,86 56,76 58,64 C60,54 70,52 76,58 Z" fill="#4E6B30"/><ellipse cx="93" cy="44" rx="9" ry="10" fill="#FBF6EA"/><circle cx="95" cy="41" r="2.2" fill="#34281C"/><path d="M104,44 L114,40 L104,48 Z" fill="#BE6E3D"/></svg>`;
+
+/* ---------- VENDER ---------- */
+function tVender(){
+  const d=aberto(),m=$('#tela');
+  if(!P.length){m.innerHTML=`<div class="vazio">${ilus}<h2>Nenhum produto ainda</h2><p>Cadastre o que você vende: foto, nome, preço e se é por unidade, quilo ou grama.</p><button class="btn" id="irP">Cadastrar produto</button></div>`;$('#irP').onclick=()=>{vai('produtos');editaProduto()};return}
+  if(!d){m.innerHTML=`<div class="vazio">${ilus}<h2>Abra a feira do dia</h2><p>Diga quanto de cada produto você levou. Assim cada venda já vai dando baixa.</p><button class="btn" id="abre">Abrir feira de hoje</button></div>`;$('#abre').onclick=abreFeira;return}
+  const levados=ordenados().filter(p=>(d.levou[p.id]||0)>0);
+  let lista=S.todos||!levados.length?ordenados():levados;
+  const b=S.busca.toLowerCase();if(b)lista=lista.filter(p=>(p.nome+' '+(p.desc||'')+' '+(p.cat||'')).toLowerCase().includes(b));
+  m.innerHTML=`<div class="titulo"><h2>Nova venda</h2>${levados.length&&levados.length<P.length?`<button class="btn cl" id="todos">${S.todos?'Só o que levei':'Ver todos'}</button>`:''}</div>
+  <input class="busca" id="busca" type="search" placeholder="Buscar produto" value="${esc(S.busca)}">
+  <div class="grade">${lista.map(cardVenda).join('')||'<p class="vazio">Nada encontrado.</p>'}</div>`;
+  $('#busca').oninput=e=>{S.busca=e.target.value;const pos=e.target.selectionStart;tVender();const i=$('#busca');i.focus();i.setSelectionRange(pos,pos)};
+  const t=$('#todos');if(t)t.onclick=()=>{S.todos=!S.todos;tVender()};
+  m.querySelectorAll('.prod').forEach(c=>{const id=c.dataset.id,p=prod(id);
+    c.querySelector('.alvo').onclick=()=>{if(S.cart[id]){delete S.cart[id];delete S.precos[id]}else S.cart[id]=passo(p);tVender();barra()};
+    const st=c.querySelector('.step');if(st){st.querySelector('[data-m]').onclick=()=>{S.cart[id]=Math.max(0,+(S.cart[id]-passo(p)).toFixed(3));if(!S.cart[id]){delete S.cart[id];delete S.precos[id]}tVender();barra()};
+      st.querySelector('[data-p]').onclick=()=>{S.cart[id]=+(S.cart[id]+passo(p)).toFixed(3);tVender();barra()};
+      st.querySelector('.q').onclick=async()=>{const un=p.medida==='un';const v=await pedeNumero(p.nome,un?S.cart[id]:S.cart[id],un?'un':'g',un?'':'Digite o peso em gramas (ex.: 350). 1 kg = 1000 g.');if(v===null)return;if(v>0)S.cart[id]=v;else{delete S.cart[id];delete S.precos[id]}tVender();barra()}}
+  })
+}
+function cardVenda(p){const d=aberto(),q=S.cart[p.id],lev=d.levou[p.id]||0,rest=lev-vendidoNoDia(d,p.id)-(q||0);
+  return `<div class="prod${q?' sel':''}" data-id="${p.id}"><button class="alvo" style="text-align:left;padding:0;display:block;width:100%" aria-pressed="${!!q}" aria-label="${esc(p.nome)}"><div class="ft">${foto(p)}</div><span class="marca">${q?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5"><path d="M5 12l5 5 9-10"/></svg>':''}</span><div class="tx"><b>${esc(p.nome)}</b><span class="pr">${precoTx(p)}</span><div class="rs${rest<0?' neg':''}">${lev?'restam '+qtd(p,rest):'não levou hoje'}</div></div></button>
+  ${q?`<div class="step"><button data-m aria-label="menos">−</button><span class="q" role="button" tabindex="0">${qtd(p,q)}<br><small style="font-weight:600;color:var(--verde2)">${R(q*precoBase(p))}</small></span><button data-p aria-label="mais">+</button></div>`:''}</div>`}
+function itensCarrinho(){return Object.keys(S.cart).map(id=>{const p=prod(id);if(!p)return null;const preco=S.precos[id]??p.preco;return {pid:id,nome:p.nome,medida:p.medida||'un',qtd:S.cart[id],preco:+preco,orig:+p.preco,sub:Math.round(S.cart[id]*(+preco)/fator(p)*100)/100}}).filter(Boolean)}
+function barra(){const c=$('#carrinho');if(S.tela!=='vender'||!aberto()||!Object.keys(S.cart).length){c.hidden=true;return}
+  const it=itensCarrinho(),t=it.reduce((s,i)=>s+i.sub,0);c.hidden=false;
+  c.innerHTML=`<div><span><small>${it.length} produto${it.length>1?'s':''}</small><span class="tot">${R(t)}</span></span><button class="btn cl" id="limpa" style="background:transparent;color:#fff;border-color:#fff5;margin-left:auto">Limpar</button><button class="btn" id="fecha" style="margin-left:0">Fechar venda</button></div>`;
+  $('#fecha').onclick=fechaVenda;$('#limpa').onclick=()=>{S.cart={};S.precos={};tVender();barra()}}
+
+function fechaVenda(){
+  const st={pag:'dinheiro',total:null,receb:''};
+  folha(`<h3>Fechar venda</h3><div id="fv"></div>`,(el,fecha)=>{
+    const desenha=()=>{const it=itensCarrinho(),soma=Math.round(it.reduce((s,i)=>s+i.sub,0)*100)/100;const total=st.total??soma;const desc=Math.round((soma-total)*100)/100;const rec=num(st.receb);const troco=Math.round((rec-total)*100)/100;
+      el.querySelector('#fv').innerHTML=`<div class="card" style="padding:6px 14px">${it.map(i=>{const p=prod(i.pid);return `<div class="vitem"><div class="row"><b style="flex:2">${esc(i.nome)}</b><span style="flex:none;font-weight:700">${R(i.sub)}</span></div><div class="row" style="font-size:14px;color:var(--cinza)"><span>${qtd(p,i.qtd)} × <button class="tag" data-preco="${i.pid}" style="font-size:13px;padding:4px 8px">${R(i.preco)} / ${MED[i.medida].por} ✎</button>${i.preco!==i.orig?` <s style="font-size:12px">${R(i.orig)}</s>`:''}</span></div></div>`}).join('')}
+      <div class="lin"><span>Soma</span><span>${R(soma)}</span></div>${desc?`<div class="lin ${desc>0?'ok':'ruim'}"><span>${desc>0?'Desconto':'Acréscimo'}</span><span>${desc>0?'− ':'+ '}${R(Math.abs(desc))}</span></div>`:''}
+      <div class="lin tot"><span>Total</span><span><button class="tag" id="mudaTot" style="font-size:18px;padding:4px 10px">${R(total)} ✎</button></span></div></div>
+      <label>Pagamento</label><div class="seg">${Object.keys(PAG).map(k=>`<button data-pag="${k}" class="${st.pag===k?'on':''}">${PAG[k]}</button>`).join('')}</div>
+      ${st.pag==='dinheiro'?`<label for="rec">Valor recebido</label><input id="rec" inputmode="decimal" placeholder="0,00" value="${esc(st.receb)}"><div class="notas">${[['Exato',total],['R$ 10',10],['R$ 20',20],['R$ 50',50],['R$ 100',100],['R$ 200',200]].filter(([n,v])=>n==='Exato'||v>=total).map(([n,v])=>`<button data-nota="${v}">${n}</button>`).join('')}</div>
+      <div class="troco${st.receb&&troco<0?' falta':''}" id="trocoBox"><span>${st.receb&&troco<0?'Falta':'Troco'}</span><b>${st.receb?R(Math.abs(troco)):'—'}</b></div>`:''}
+      <div class="acoes"><button class="btn cl" data-x>Voltar</button><button class="btn" data-ok ${st.pag==='dinheiro'&&st.receb&&troco<0?'disabled':''}>Confirmar ${R(total)}</button></div>`;
+      el.querySelectorAll('[data-preco]').forEach(b=>b.onclick=async()=>{const p=prod(b.dataset.preco);const v=await pedeNumero('Preço de '+p.nome,dec(S.precos[p.id]??p.preco),'R$ / '+MED[p.medida||'un'].por,'Preço normal: '+precoTx(p));if(v===null)return;S.precos[p.id]=v;st.total=null;desenha();tVender();barra()});
+      el.querySelector('#mudaTot').onclick=async()=>{const v=await pedeNumero('Total da venda',dec(total),'R$','A diferença para a soma vira desconto.');if(v===null)return;st.total=Math.round(v*100)/100;desenha()};
+      el.querySelectorAll('[data-pag]').forEach(b=>b.onclick=()=>{st.pag=b.dataset.pag;desenha()});
+      const r=el.querySelector('#rec');if(r){r.oninput=()=>{st.receb=r.value;const t2=Math.round((num(r.value)-total)*100)/100,bx=el.querySelector('#trocoBox');bx.className='troco'+(r.value&&t2<0?' falta':'');bx.innerHTML=`<span>${r.value&&t2<0?'Falta':'Troco'}</span><b>${r.value?R(Math.abs(t2)):'—'}</b>`;el.querySelector('[data-ok]').disabled=!!(r.value&&t2<0)}}
+      el.querySelectorAll('[data-nota]').forEach(b=>b.onclick=()=>{st.receb=dec(+b.dataset.nota);desenha()});
+      el.querySelector('[data-x]').onclick=fecha;
+      el.querySelector('[data-ok]').onclick=async()=>{await salvaVenda(it,soma,total,st);fecha()};
+    };desenha()})
+}
+async function salvaVenda(it,soma,total,st){
+  const d=aberto();if(!it.length)return;
+  const f=soma?total/soma:0;let acc=0;it.forEach((i,k)=>{i.valor=k===it.length-1?Math.round((total-acc)*100)/100:Math.round(i.sub*f*100)/100;acc+=i.valor});
+  const rec=st.pag==='dinheiro'&&st.receb?num(st.receb):null;
+  const v={id:uid(),diaId:d.id,ts:Date.now(),n:vendasDia(d.id).length+1,itens:it,soma,desc:Math.round((soma-total)*100)/100,total,pag:st.pag,recebido:rec,troco:rec!=null?Math.round((rec-total)*100)/100:null,cel:LOC.nome||''};
+  V.push(v);await grava('vendas',v);
+  S.cart={};S.precos={};render();
+  toast(`Venda ${v.n} registrada: ${R(total)}`+(v.troco>0?` · troco ${R(v.troco)}`:''));
+}
+
+/* ---------- FEIRA DO DIA ---------- */
+function abreFeira(){
+  const sug=CFG.feiras&&CFG.feiras[0]||'';
+  folha(`<h3>Abrir feira</h3><div class="row"><div><label for="fd">Data</label><input id="fd" type="date" value="${hoje()}"></div><div><label for="ff">Fundo de troco</label><input id="ff" inputmode="decimal" placeholder="0,00"></div></div>
+  <label for="fn">Nome ou local da feira</label><input id="fn" list="fl" value="${esc(sug)}" placeholder="Ex.: Feira de Itaguaí"><datalist id="fl">${(CFG.feiras||[]).map(f=>`<option value="${esc(f)}">`).join('')}</datalist>
+  <label>Quanto você levou de cada produto</label><p class="dica">Deixe em branco o que não levou. Peso em ${'kg'} ou g conforme o cadastro.</p>
+  <div class="card" style="padding:4px 12px">${ordenados().map(p=>`<div class="it" style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--linha)"><div class="mini" style="width:44px;height:44px">${foto(p)}</div><div style="flex:1"><b style="font-size:15px">${esc(p.nome)}</b><div class="dica" style="margin:0">estoque: ${qtd(p,estoque(p.id))}</div></div><input data-lev="${p.id}" inputmode="decimal" style="width:90px;flex:none" placeholder="0"><span style="width:26px;flex:none;font-size:13px">${MED[p.medida||'un'].por}</span></div>`).join('')}</div>
+  <button class="btn cl full" id="tudo">Levei todo o estoque</button>
+  <div class="acoes"><button class="btn cl" data-x>Cancelar</button><button class="btn" data-ok>Abrir feira</button></div>`,(el,fecha)=>{
+    el.querySelector('#tudo').onclick=()=>el.querySelectorAll('[data-lev]').forEach(i=>{const p=prod(i.dataset.lev);const e=estoque(p.id)/fator(p);if(e>0)i.value=dec(e,3)});
+    el.querySelector('[data-x]').onclick=fecha;
+    el.querySelector('[data-ok]').onclick=async()=>{const levou={};el.querySelectorAll('[data-lev]').forEach(i=>{const v=num(i.value);if(v>0){const p=prod(i.dataset.lev);levou[p.id]=+(v*fator(p)).toFixed(3)}});
+      const nome=el.querySelector('#fn').value.trim()||'Feira';
+      const d={id:uid(),data:el.querySelector('#fd').value||hoje(),feira:nome,fundo:num(el.querySelector('#ff').value),levou,abertaEm:Date.now(),fechado:false};
+      D.push(d);await grava('dias',d);CFG.feiras=[nome,...(CFG.feiras||[]).filter(f=>f!==nome)].slice(0,12);await grava('cfg',CFG);fecha();S.todos=false;vai('vender');toast('Feira aberta. Boas vendas!')}
+  })
+}
+function tFeira(){
+  const d=aberto(),m=$('#tela');
+  if(!d){const ult=[...D].filter(x=>x.fechado).sort((a,b)=>b.abertaEm-a.abertaEm).slice(0,8);
+    m.innerHTML=`<div class="titulo"><h2>Feira</h2></div><div class="vazio" style="padding-top:6px">${ilus}<p>Nenhuma feira aberta agora.</p><button class="btn" id="abre">Abrir feira</button></div>
+    ${ult.length?`<div class="card"><h3 style="font-size:18px;margin-bottom:6px">Últimas feiras</h3><div class="lista">${ult.map(x=>{const a=agrega(vendasDia(x.id));return `<div class="it"><div class="info"><b>${esc(x.feira)}</b><span>${dataBR(x.data)} · ${a.n} venda${a.n===1?'':'s'}</span></div><b>${R(a.total)}</b>${admin()?`<button class="btn cl" data-ver="${x.id}" style="flex:none">Ver</button><button class="btn cl" data-exc="${x.id}" style="flex:none;padding:8px 10px;color:var(--terra)" aria-label="Excluir feira ${esc(x.feira)} de ${dataBR(x.data)}">${LIXO}</button>`:''}</div>`}).join('')}</div></div>`:''}`;
+    $('#abre').onclick=abreFeira;m.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{S.rel='dia';S.relDia=b.dataset.ver;vai('relatorios')});
+    m.querySelectorAll('[data-exc]').forEach(b=>b.onclick=()=>excluiFeira(D.find(x=>x.id===b.dataset.exc)));return}
+  const vs=vendasDia(d.id),a=agrega(vs);
+  const lev=ordenados().filter(p=>d.levou[p.id]>0||vs.some(v=>v.itens.some(i=>i.pid===p.id)));
+  m.innerHTML=`<div class="titulo"><h2>${esc(d.feira)}</h2><span class="dica">${dataBR(d.data)}</span></div>
+  <div class="kpis"><div class="kpi big"><span>Vendido hoje</span><b>${R(a.total)}</b></div><div class="kpi"><span>Vendas</span><b>${a.n}</b></div><div class="kpi"><span>Dinheiro no caixa</span><b>${R((d.fundo||0)+(a.pag.dinheiro||0))}</b></div><div class="kpi"><span>Cartão</span><b>${R(a.pag.cartao||0)}</b></div><div class="kpi"><span>Pix</span><b>${R(a.pag.pix||0)}</b></div></div>
+  <div class="card"><div class="row" style="margin-bottom:4px"><h3 style="font-size:18px">O que levei e o que resta</h3><button class="btn cl" id="ajLev" style="flex:none">Ajustar</button></div>
+  ${lev.length?`<table><thead><tr><th>Produto</th><th class="n">Levou</th><th class="n">Vendeu</th><th class="n">Resta</th></tr></thead><tbody>${lev.map(p=>{const l=d.levou[p.id]||0,v=vendidoNoDia(d,p.id);return `<tr><td>${esc(p.nome)}</td><td class="n">${qtd(p,l)}</td><td class="n">${qtd(p,v)}</td><td class="n ${l-v<0?'ruim':''}"><b>${qtd(p,l-v)}</b></td></tr>`}).join('')}</tbody></table>`:'<p class="dica">Nenhum produto marcado como levado.</p>'}</div>
+  <div class="card"><h3 style="font-size:18px;margin-bottom:4px">Vendas de hoje</h3>${vs.length?`<div class="lista">${[...vs].reverse().map(v=>`<div class="it"><div class="info"><b>Venda ${v.n} · ${hora(v.ts)}</b><span>${v.itens.map(i=>esc(i.nome)+' '+qtd(prod(i.pid)||i,i.qtd)).join(', ')} · ${PAG[v.pag]}${v.desc>0?' · desconto '+R(v.desc):''}${v.cel&&LOC.token?' · '+esc(v.cel):''}</span></div><b>${R(v.total)}</b><button class="btn cl" data-can="${v.id}" style="flex:none;padding:8px 10px" aria-label="Cancelar venda ${v.n}">✕</button></div>`).join('')}</div>`:'<p class="dica">Nenhuma venda ainda.</p>'}</div>
+  <button class="btn ter full" id="encerra">Encerrar a feira${admin()?' e gerar relatório':''}</button>
+  ${admin()?`<button class="btn cl full" id="excFeira" style="margin-top:10px;color:var(--terra)">Excluir esta feira</button>`:''}`;
+  m.querySelectorAll('[data-can]').forEach(b=>b.onclick=async()=>{const v=V.find(x=>x.id===b.dataset.can);if(!await pergunta('Cancelar venda '+v.n+'?','O valor sai do caixa e os produtos voltam para o estoque.','Cancelar venda'))return;v.cancelada=true;await grava('vendas',v);render();toast('Venda cancelada')});
+  $('#ajLev').onclick=()=>ajustaLevou(d);
+  const ex=$('#excFeira');if(ex)ex.onclick=()=>excluiFeira(d);
+  $('#encerra').onclick=async()=>{if(!await pergunta('Encerrar a feira?','Depois de encerrar não dá para registrar novas vendas nesta feira. O relatório fica guardado.','Encerrar','ter'))return;d.fechado=true;d.fechadaEm=Date.now();await grava('dias',d);
+    if(APP()&&admin()){try{Android.salvarSilencioso('backup_feira_'+hoje()+'.json','application/json',JSON.stringify(await pacote()))}catch(e){}}
+    if(admin()){S.rel='dia';S.relDia=d.id;vai('relatorios')}else vai('feira');toast('Feira encerrada')};
+}
+const LIXO='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+/* excluir uma feira (e as vendas dela) — some também dos outros celulares */
+function excluiFeira(d){if(!d||!admin())return;
+  const vs=vendasDia(d.id),a=agrega(vs);
+  folha(`<h3>Excluir a feira?</h3><p><b>${esc(d.feira)}</b> · ${dataBR(d.data)}${d.fechado?'':' (aberta)'}<br>${a.n} venda${a.n===1?'':'s'} · ${R(a.total)}</p>
+  <p class="dica">A feira e as vendas dela saem dos relatórios e das planilhas${LOC.token?', em todos os celulares conectados':''}. Não dá para desfazer.</p>
+  ${a.n?`<label class="chk"><input type="checkbox" id="devolve" checked> Devolver ao estoque o que foi vendido nela</label><p class="dica">Deixe marcado se a feira foi um teste ou um engano. Desmarque se os produtos realmente saíram.</p>`:''}
+  <div class="acoes"><button class="btn cl" data-x>Voltar</button><button class="btn ter" data-ok>Excluir feira</button></div>`,(el,fecha)=>{
+    el.querySelector('[data-x]').onclick=fecha;
+    el.querySelector('[data-ok]').onclick=async()=>{const dv=el.querySelector('#devolve');const devolve=!dv||dv.checked;fecha();
+      if(!devolve){const q={};for(const v of vs)for(const i of v.itens)q[i.pid]=(q[i.pid]||0)+i.qtd;for(const pid in q)await mov(pid,-q[pid],'feira excluída: '+d.feira+' '+dataBR(d.data))}
+      for(const v of V.filter(v=>v.diaId===d.id))await some('vendas',v.id);
+      V=V.filter(v=>v.diaId!==d.id);D=D.filter(x=>x.id!==d.id);await some('dias',d.id);
+      if(S.relDia===d.id)S.relDia='';if(S.tela==='vender'){S.cart={};S.precos={}}
+      render();toast('Feira excluída')}})
+}
+function ajustaLevou(d){
+  folha(`<h3>Ajustar o que levei</h3><div class="card" style="padding:4px 12px">${ordenados().map(p=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--linha)"><b style="flex:1;font-size:15px">${esc(p.nome)}</b><input data-lev="${p.id}" inputmode="decimal" style="width:90px;flex:none" placeholder="0" value="${d.levou[p.id]?dec(d.levou[p.id]/fator(p),3):''}"><span style="width:26px;flex:none;font-size:13px">${MED[p.medida||'un'].por}</span></div>`).join('')}</div>
+  <div class="acoes"><button class="btn cl" data-x>Cancelar</button><button class="btn" data-ok>Salvar</button></div>`,(el,fecha)=>{el.querySelector('[data-x]').onclick=fecha;el.querySelector('[data-ok]').onclick=async()=>{const l={};el.querySelectorAll('[data-lev]').forEach(i=>{const v=num(i.value);if(v>0){const p=prod(i.dataset.lev);l[p.id]=+(v*fator(p)).toFixed(3)}});d.levou=l;await grava('dias',d);fecha();render()}})
+}
+
+/* ---------- PRODUTOS ---------- */
+function tProdutos(){
+  const m=$('#tela');const b=S.busca.toLowerCase();let l=ordenados();if(b)l=l.filter(p=>(p.nome+' '+(p.desc||'')+' '+(p.cat||'')).toLowerCase().includes(b));
+  m.innerHTML=`<div class="titulo"><h2>Produtos</h2><span class="dica">${P.length} cadastrado${P.length===1?'':'s'}</span><button class="btn" id="novo">+ Novo</button></div>
+  ${P.length?`<input class="busca" id="busca" type="search" placeholder="Buscar produto" value="${esc(S.busca)}">`:''}
+  ${P.length?`<div class="card" style="padding:4px 14px"><div class="lista">${l.map(p=>`<div class="it" data-id="${p.id}"><div class="mini">${foto(p)}</div><div class="info"><b>${esc(p.nome)}<span class="tag">${MED[p.medida||'un'].nome}</span></b><span>${precoTx(p)} · estoque <b class="${estoque(p.id)<0?'ruim':''}">${qtd(p,estoque(p.id))}</b></span></div><button class="btn cl" data-ent="${p.id}" style="flex:none;padding:8px 10px">+ Estoque</button></div>`).join('')||'<p class="vazio">Nada encontrado.</p>'}</div></div>`:`<div class="vazio">${ilus}<p>Sem limite de produtos. Cadastre com foto, nome, características, preço e estoque.</p></div>`}`;
+  $('#novo').onclick=()=>editaProduto();
+  const bu=$('#busca');if(bu)bu.oninput=e=>{S.busca=e.target.value;const pos=e.target.selectionStart;tProdutos();const i=$('#busca');i.focus();i.setSelectionRange(pos,pos)};
+  m.querySelectorAll('.it[data-id]').forEach(r=>r.onclick=e=>{if(e.target.closest('[data-ent]'))return;editaProduto(prod(r.dataset.id))});
+  m.querySelectorAll('[data-ent]').forEach(b=>b.onclick=async()=>{const p=prod(b.dataset.ent);const un=MED[p.medida||'un'].por;const v=await pedeNumero('Entrada de estoque: '+p.nome,'',un,'Quanto chegou? Use número negativo para tirar. Estoque atual: '+qtd(p,estoque(p.id)));if(v===null||!v)return;await mov(p.id,v*fator(p),'entrada');tProdutos();toast('Estoque: '+qtd(p,estoque(p.id)))});
+}
+function editaProduto(p){
+  const novo=!p;p=p?{...p}:{id:uid(),nome:'',desc:'',cat:'',medida:'un',preco:'',passo:'',foto:''};
+  const estAntes=novo?0:estoque(p.id);p.estoque=estAntes;
+  const fecha=folha(`<h3>${novo?'Novo produto':'Editar produto'}</h3>
+  <div class="fotoin"><div class="mini" id="fv">${foto(p)}</div><div style="flex:1;display:grid;gap:8px"><button class="btn cl" id="tf">${p.foto?'Trocar foto':'Tirar ou escolher foto'}</button>${p.foto?'<button class="btn cl" id="rf">Tirar a foto</button>':''}</div></div>
+  <label for="pn1">Nome</label><input id="pn1" value="${esc(p.nome)}" placeholder="Ex.: Chá Flor Serena 20 g">
+  <label for="pc">Características</label><textarea id="pc" placeholder="Ex.: camomila, erva-doce e hortelã. Pacote com visor.">${esc(p.desc)}</textarea>
+  <label for="pg">Categoria (opcional)</label><input id="pg" value="${esc(p.cat||'')}" placeholder="Ex.: Chás, Mudas, Doces">
+  <label>Vende por</label><div class="seg" id="med">${Object.keys(MED).map(k=>`<button data-med="${k}" class="${p.medida===k?'on':''}">${MED[k].nome}</button>`).join('')}</div>
+  <div class="row"><div><label for="pp" id="lpp">Preço</label><input id="pp" inputmode="decimal" value="${p.preco===''?'':dec(p.preco)}" placeholder="0,00"></div><div><label for="pe" id="lpe">Estoque</label><input id="pe" inputmode="decimal" value="${dec((+p.estoque||0)/fator(p),3)}"></div></div>
+  <div id="passoBox"><label for="ps">Cada toque no + soma</label><div class="row"><input id="ps" inputmode="numeric" value="${esc(p.passo||'')}" placeholder=""><span style="flex:none;font-weight:700">g</span></div><p class="dica">Na hora da venda você também pode tocar no peso e digitar o valor da balança.</p></div>
+  <div class="acoes">${novo?'':'<button class="btn ter" data-del style="flex:none">Excluir</button>'}<button class="btn cl" data-x>Cancelar</button><button class="btn" data-ok>Salvar</button></div>`,(el,fecha)=>{
+    const ajusta=()=>{const u=MED[p.medida].por;el.querySelector('#lpp').textContent='Preço (R$ por '+(u==='un'?'unidade':u)+')';el.querySelector('#lpe').textContent='Estoque ('+u+')';el.querySelector('#passoBox').hidden=p.medida==='un';el.querySelector('#ps').placeholder=p.medida==='kg'?'100':'10'};ajusta();
+    el.querySelectorAll('[data-med]').forEach(b=>b.onclick=()=>{const est=num(el.querySelector('#pe').value)*fator(p);p.medida=b.dataset.med;el.querySelectorAll('[data-med]').forEach(x=>x.classList.toggle('on',x===b));el.querySelector('#pe').value=dec(est/fator(p),3);ajusta()});
+    el.querySelector('#tf').onclick=()=>{const i=$('#arqFoto');i.value='';i.onchange=async()=>{const f=i.files[0];if(!f)return;p.foto=await reduz(f);el.querySelector('#fv').innerHTML=foto(p);el.querySelector('#tf').textContent='Trocar foto'};i.click()};
+    const rf=el.querySelector('#rf');if(rf)rf.onclick=()=>{p.foto='';el.querySelector('#fv').innerHTML=foto(p);rf.remove()};
+    el.querySelector('[data-x]').onclick=fecha;
+    const del=el.querySelector('[data-del]');if(del)del.onclick=async()=>{if(!await pergunta('Excluir '+p.nome+'?','O produto sai da lista. As vendas antigas continuam nos relatórios.','Excluir'))return;P=P.filter(x=>x.id!==p.id);await some('produtos',p.id);delete S.cart[p.id];fecha();render()};
+    el.querySelector('[data-ok]').onclick=async()=>{p.nome=el.querySelector('#pn1').value.trim();if(!p.nome){toast('Escreva o nome do produto');el.querySelector('#pn1').focus();return}
+      p.desc=el.querySelector('#pc').value.trim();p.cat=el.querySelector('#pg').value.trim();p.preco=num(el.querySelector('#pp').value);const estNovo=+(num(el.querySelector('#pe').value)*fator(p)).toFixed(3);delete p.estoque;p.passo=p.medida==='un'?'':(num(el.querySelector('#ps').value)||'');
+      const i=P.findIndex(x=>x.id===p.id);if(i<0)P.push(p);else P[i]=p;await grava('produtos',p);await mov(p.id,estNovo-estAntes,novo?'estoque inicial':'ajuste no cadastro');fecha();render();toast(novo?'Produto cadastrado':'Produto salvo')};
+  })
+}
+function reduz(f){return new Promise(ok=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const M=640,k=Math.min(1,M/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.72))};im.onerror=()=>ok('');im.src=r.result};r.onerror=()=>ok('');r.readAsDataURL(f)})}
+
+/* ---------- RELATÓRIOS ---------- */
+function tRel(){
+  const m=$('#tela');const dias=[...D].sort((a,b)=>b.abertaEm-a.abertaEm);
+  if(S.rel==='dia'&&!S.relDia&&dias[0])S.relDia=dias[0].id;
+  let vs=[],titulo='',dia=null,nome='';
+  if(S.rel==='dia'){dia=D.find(x=>x.id===S.relDia);if(dia){vs=vendasDia(dia.id);titulo=`${dia.feira} · ${dataBR(dia.data)}`;nome=`feira_${dia.data}_${dia.feira}`}}
+  else if(S.rel==='mes'){const ids=new Set(D.filter(x=>x.data.slice(0,7)===S.relMes).map(x=>x.id));vs=V.filter(v=>!v.cancelada&&ids.has(v.diaId));titulo=`${MESES[+S.relMes.slice(5,7)-1]} de ${S.relMes.slice(0,4)}`;nome='mes_'+S.relMes}
+  else{const ids=new Set(D.filter(x=>x.data.slice(0,4)===S.relAno).map(x=>x.id));vs=V.filter(v=>!v.cancelada&&ids.has(v.diaId));titulo='Ano de '+S.relAno;nome='ano_'+S.relAno}
+  nome=nome.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w-]+/g,'_');
+  const a=agrega(vs),max=Math.max(1,...a.prods.map(r=>r.valor));
+  const anos=[...new Set(D.map(x=>x.data.slice(0,4)).concat(hoje().slice(0,4)))].sort().reverse();
+  let filtro='';
+  if(S.rel==='dia')filtro=dias.length?`<select id="fdia">${dias.map(x=>`<option value="${x.id}" ${x.id===S.relDia?'selected':''}>${dataBR(x.data)} · ${esc(x.feira)}${x.fechado?'':' (aberta)'}</option>`).join('')}</select>`:'';
+  else if(S.rel==='mes')filtro=`<input type="month" id="fmes" value="${S.relMes}">`;
+  else filtro=`<select id="fano">${anos.map(y=>`<option ${y===S.relAno?'selected':''}>${y}</option>`).join('')}</select>`;
+  // por período (dias do mês / meses do ano)
+  let serie='';
+  if(S.rel!=='dia'&&vs.length){const g={};for(const v of vs){const d=D.find(x=>x.id===v.diaId);const k=S.rel==='mes'?d.data+'|'+d.feira:d.data.slice(0,7);g[k]=(g[k]||0)+v.total}
+    const ks=Object.keys(g).sort(),mx=Math.max(...Object.values(g));
+    serie=`<div class="card"><h3 style="font-size:18px;margin-bottom:8px">${S.rel==='mes'?'Por feira':'Por mês'}</h3>${ks.map(k=>`<div style="margin-bottom:8px"><div class="lin" style="padding:0"><span>${S.rel==='mes'?dataBR(k.split('|')[0]).slice(0,5)+' · '+esc(k.split('|')[1]):MESES[+k.slice(5,7)-1]}</span><b>${R(g[k])}</b></div><div class="barra"><i style="width:${g[k]/mx*100}%"></i></div></div>`).join('')}</div>`}
+  ARQ.itens=()=>({nome:`vendas_${nome}.csv`,mime:'text/csv',texto:csvItens(vs)});
+  ARQ.resumo=()=>({nome:`resumo_${nome}.csv`,mime:'text/csv',texto:csvResumo('Relatório '+titulo,vs,dia)});
+  m.innerHTML=`<div class="titulo"><h2>Relatórios</h2></div>
+  <div class="abas">${[['dia','Feira do dia'],['mes','Mês'],['ano','Ano']].map(([k,n])=>`<button data-rel="${k}" class="${S.rel===k?'on':''}">${n}</button>`).join('')}</div>
+  ${filtro}
+  ${S.rel==='dia'&&!dia?`<div class="vazio">${ilus}<p>Nenhuma feira registrada ainda.</p></div>`:`
+  <h3 style="font-size:20px;color:var(--mata);margin:14px 0 10px">${esc(titulo)}</h3>
+  <div class="kpis"><div class="kpi big"><span>Total vendido</span><b>${R(a.total)}</b></div><div class="kpi"><span>Vendas</span><b>${a.n}</b></div><div class="kpi"><span>Ticket médio</span><b>${R(a.n?a.total/a.n:0)}</b></div>${Object.keys(PAG).map(k=>`<div class="kpi"><span>${PAG[k]}</span><b>${R(a.pag[k]||0)}</b></div>`).join('')}<div class="kpi"><span>Descontos</span><b>${R(a.desc)}</b></div></div>
+  ${serie}
+  <div class="card"><h3 style="font-size:18px;margin-bottom:8px">Por produto</h3>${a.prods.length?a.prods.map(r=>{const p=prod(r.pid)||r;return `<div style="margin-bottom:9px"><div class="lin" style="padding:0"><span>${esc(r.nome)} <span class="dica">${qtd(p,r.qtd)}</span></span><b>${R(r.valor)}</b></div><div class="barra"><i style="width:${r.valor/max*100}%"></i></div></div>`}).join(''):'<p class="dica">Sem vendas neste período.</p>'}</div>
+  ${dia?`<div class="card"><h3 style="font-size:18px;margin-bottom:4px">Sobras da feira</h3><table><thead><tr><th>Produto</th><th class="n">Levou</th><th class="n">Vendeu</th><th class="n">Sobrou</th></tr></thead><tbody>${ordenados().filter(p=>dia.levou[p.id]>0).map(p=>{const l=dia.levou[p.id],v=vendidoNoDia(dia,p.id);return `<tr><td>${esc(p.nome)}</td><td class="n">${qtd(p,l)}</td><td class="n">${qtd(p,v)}</td><td class="n"><b>${qtd(p,l-v)}</b></td></tr>`}).join('')}</tbody></table><p class="dica">Fundo de troco: ${R(dia.fundo||0)} · dinheiro esperado no caixa: <b>${R((dia.fundo||0)+(a.pag.dinheiro||0))}</b></p></div>`:''}
+  <div class="card"><h3 style="font-size:18px">Planilha</h3><p class="dica">Dois arquivos CSV que abrem no Excel ou no Google Planilhas. "Vendas" tem uma linha por produto vendido, pronta para colar na planilha central. "Resumo" tem os totais.</p>
+  <b style="display:block;margin-top:10px">Vendas (linha a linha)</b>${botoesArquivo('itens')}<b style="display:block;margin-top:14px">Resumo</b>${botoesArquivo('resumo')}</div>
+  ${dia?`<button class="btn cl full" id="excDia" style="color:var(--terra)">${LIXO} Excluir esta feira</button>`:''}`}`;
+  m.querySelectorAll('[data-rel]').forEach(b=>b.onclick=()=>{S.rel=b.dataset.rel;tRel()});
+  const xd=$('#excDia');if(xd)xd.onclick=()=>excluiFeira(dia);
+  const fd=$('#fdia');if(fd)fd.onchange=()=>{S.relDia=fd.value;tRel()};
+  const fm=$('#fmes');if(fm)fm.onchange=()=>{if(fm.value){S.relMes=fm.value;tRel()}};
+  const fa=$('#fano');if(fa)fa.onchange=()=>{S.relAno=fa.value;tRel()};
+  ligaArquivos(m);
+}
+
+/* ---------- BACKUP ---------- */
+function pacote(){return {app:'feira-mazomba',versao:2,salvoEm:new Date().toISOString(),produtos:P,vendas:V,dias:D,movs:M,cfg:CFG}}
+function tMais(){
+  const m=$('#tela');const tam=JSON.stringify({P,V,D,M}).length;
+  ARQ.backup=()=>({nome:`backup_feira_mazomba_${hoje()}.json`,mime:'application/json',texto:JSON.stringify(pacote())});
+  ARQ.todasVendas=()=>({nome:`todas_as_vendas_${hoje()}.csv`,mime:'text/csv',texto:csvItens(vendasValidas().sort((a,b)=>a.ts-b.ts))});
+  ARQ.estoque=()=>({nome:`estoque_${hoje()}.csv`,mime:'text/csv',texto:csv([['Produto','Categoria','Vende por','Preço (R$)','Estoque','Características']].concat(ordenados().map(p=>[p.nome,p.cat||'',MED[p.medida||'un'].por,n2(p.preco),nq({medida:p.medida,qtd:estoque(p.id)}),p.desc||''])))});
+  m.innerHTML=`<div class="titulo"><h2>Backup e planilhas</h2></div>
+  <div class="card"><h3 style="font-size:18px">Tudo fica salvo no celular</h3><p class="dica">O app funciona sem internet e sem conta. Produtos, fotos, feiras e vendas ficam guardados neste aparelho (${dec(tam/1048576,1)} MB). ${LOC.token?'A sincronização está ligada: uma cópia também fica no servidor da sua planilha Google.':'Faça um backup de vez em quando, ou ligue a sincronização na engrenagem lá em cima: se o celular quebrar ou o app for desinstalado, é o backup que traz tudo de volta.'}</p></div>
+  <div class="card"><h3 style="font-size:18px">Backup completo</h3><p class="dica">Arquivo com produtos, fotos e todas as vendas. Para mandar ao Google Drive, toque em Enviar e escolha Drive: ele sobe quando houver internet.</p>${botoesArquivo('backup')}
+  <button class="btn cl full" id="restaura" style="margin-top:10px">Restaurar um backup</button></div>
+  <div class="card"><h3 style="font-size:18px">Planilhas gerais</h3><b style="display:block;margin-top:8px">Todas as vendas</b>${botoesArquivo('todasVendas')}<b style="display:block;margin-top:14px">Estoque atual</b>${botoesArquivo('estoque')}</div>
+  <p class="dica" style="text-align:center">Recanto Mazomba · caixa da feira · versão ${VERSAO}</p>`;
+  ligaArquivos(m);
+  $('#restaura').onclick=()=>{const i=$('#arqBackup');i.value='';i.onchange=async()=>{const f=i.files[0];if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(e){toast('Arquivo inválido');return}
+    if(!d||d.app!=='feira-mazomba'){toast('Este arquivo não é um backup do app');return}
+    if(!await pergunta('Restaurar backup?',`Backup de ${new Date(d.salvoEm).toLocaleString('pt-BR')}: ${d.produtos.length} produtos e ${d.vendas.length} vendas. O que está no celular agora será substituído.`,'Restaurar'))return;
+    for(const s of ['produtos','vendas','dias','movs'])await limpa(s);P=d.produtos||[];V=d.vendas||[];D=d.dias||[];M=d.movs||[];CFG=Object.assign(d.cfg||{feiras:[]},{id:'cfg'});
+    for(const p of P)await grava('produtos',p);for(const v of V)await grava('vendas',v);for(const x of D)await grava('dias',x);for(const x of M)await grava('movs',x);await grava('cfg',CFG);
+    if(!d.movs)await migraEstoque(P,V);
+    if(LOC.token){LOC.desde=0;await grava('cfg',LOC)}      // traz de volta o que está no servidor e junta
+    S.cart={};render();toast('Backup restaurado');agendaSinc(500)};i.click()};
+}
+
+/* ---------- CONFIGURAÇÕES E SINCRONIZAÇÃO ---------- */
+/* Os celulares conversam com uma planilha Google (Apps Script) quando há internet.
+   Cada alteração tem a hora em que foi feita; vale sempre a mais nova. Vendas nunca se perdem: cada uma é um registro próprio. */
+const PAPEL={admin:'Administrador',funcionario:'Funcionário'};
+const RESP={};
+window.__resposta=(id,certo,texto)=>{const c=RESP[id];if(!c)return;delete RESP[id];if(!certo)return c.falha(new Error(texto||'sem conexão'));try{c.ok(JSON.parse(texto))}catch(e){c.falha(new Error('O servidor respondeu algo inesperado. Confira o endereço.'))}};
+function chama(url,q){
+  if(window.__transporteTeste)return Promise.resolve().then(()=>window.__transporteTeste(url,q));
+  const corpo=JSON.stringify(q);
+  if(window.Android&&typeof Android.post==='function')return new Promise((ok,falha)=>{const id=uid();RESP[id]={ok,falha};try{Android.post(id,url,corpo)}catch(e){delete RESP[id];falha(e)}setTimeout(()=>{if(RESP[id]){delete RESP[id];falha(new Error('o servidor demorou demais'))}},120000)});
+  return fetch(url,{method:'POST',body:corpo,headers:{'Content-Type':'text/plain;charset=utf-8'}}).then(r=>r.text()).then(t=>{try{return JSON.parse(t)}catch(e){throw new Error('O servidor respondeu algo inesperado. Confira o endereço.')}})
+}
+let tSinc=null,sincRodando=false,sincDeNovo=false,pendentes=0;
+function agendaSinc(ms=2500){if(!LOC.token)return;clearTimeout(tSinc);tSinc=setTimeout(sincroniza,ms)}
+function marcaEngrenagem(){const g=$('#engr');if(g)g.className='engr'+(LOC.token?(LOC.erro?' erro':pendentes?' pend':' ok'):'')}
+async function contaFila(){pendentes=(await todos('fila')).length;marcaEngrenagem()}
+async function enfileiraTudo(){for(const s of SINC)for(const o of await todos(s))await new Promise(ok=>{const t=db.transaction('fila','readwrite');t.objectStore('fila').put({k:s+'|'+o.id,t:s,id:o.id});t.oncomplete=ok;t.onerror=ok});await contaFila()}
+async function sincroniza(){
+  if(!LOC.token||!db)return;
+  if(sincRodando){sincDeNovo=true;return}
+  sincRodando=true;clearTimeout(tSinc);mostraEstado();
+  let mudou=false;
+  try{
+    for(let volta=0;volta<80;volta++){
+      const fila=await todos('fila');const enviar=[],lidos=[];let tam=0,cortou=false;
+      for(const f of fila){const o=await pega(f.t,f.id);if(!o){await apaga('fila',f.k);continue}
+        const s=JSON.stringify(o);if(enviar.length&&(enviar.length>=150||tam+s.length>2500000)){cortou=true;break}
+        enviar.push({t:f.t,id:f.id,a:o.atualizado||0,x:!!o.apagado,d:o.apagado?{id:o.id,apagado:true}:o});lidos.push([f,o.atualizado||0]);tam+=s.length}
+      const r=await chama(LOC.url,{acao:'sinc',token:LOC.token,aparelho:LOC.aparelho,versao:VERSAO,desde:LOC.desde||0,enviar});
+      if(!r||!r.ok){throw new Error(r&&r.msg||'o servidor recusou')}
+      for(const [f,a] of lidos){const o=await pega(f.t,f.id);if(!o||(o.atualizado||0)<=a)await apaga('fila',f.k)}
+      if(r.reiniciar){LOC.desde=0;await enfileiraTudo();mudou=true;continue}
+      if(await aplica(r.receber||[]))mudou=true;
+      LOC.desde=r.ate||LOC.desde||0;
+      if(r.papel&&r.papel!==LOC.papel){LOC.papel=r.papel;mudou=true}
+      if(r.nome)LOC.nome=r.nome;
+      await grava('cfg',LOC);
+      if(!r.mais&&!cortou)break;
+    }
+    LOC.ultima=Date.now();LOC.erro='';
+  }catch(e){LOC.erro=(e&&e.message)||String(e)}
+  await grava('cfg',LOC);sincRodando=false;await contaFila();
+  if(mudou)reRender();else{marcaEngrenagem();mostraEstado()}
+  if(sincDeNovo){sincDeNovo=false;agendaSinc(800)}
+}
+/* aplica o que veio do servidor: só troca se for mais novo do que o que está aqui */
+async function aplica(lista){let mudou=false;
+  for(const x of lista){if(!SINC.includes(x.t)||!x.id)continue;const a=+x.a||0;const loc=await pega(x.t,x.id);
+    if(loc&&(loc.atualizado||0)>=a)continue;
+    const o=x.x?{id:x.id,apagado:true}:Object.assign({},x.d,{id:x.id});o.atualizado=a;
+    await grava(x.t,o,true);await apaga('fila',x.t+'|'+x.id);
+    const arr={produtos:P,vendas:V,dias:D,movs:M}[x.t];const i=arr.findIndex(y=>y.id===x.id);
+    if(x.x){if(i>=0)arr.splice(i,1)}else if(i>=0)arr[i]=o;else arr.push(o);
+    mudou=true}
+  if(mudou)EST=null;return mudou}
+/* código de convite: FM1- + endereço do servidor e código, tudo num texto só para colar no outro celular */
+function fazConvite(u,c){return 'FM1-'+btoa(unescape(encodeURIComponent(JSON.stringify({u,c})))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function lerConvite(t){const m=String(t||'').match(/FM1-([A-Za-z0-9_-]+)/);if(!m)return null;try{let s=m[1].replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const j=JSON.parse(decodeURIComponent(escape(atob(s))));return j&&j.u&&j.c?j:null}catch(e){return null}}
+function escolhe(titulo,texto,opcoes){return new Promise(ok=>{folha(`<h3>${esc(titulo)}</h3><p>${esc(texto)}</p><div style="display:grid;gap:10px;margin-top:14px">${opcoes.map((o,k)=>`<button class="btn ${o[2]||'cl'} full" data-r="${k}">${esc(o[1])}</button>`).join('')}</div>`,(el,fecha)=>{el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{fecha();ok(opcoes[+b.dataset.r][0])})})})}
+function copia(t){if(window.Android&&typeof Android.copiar==='function'){Android.copiar(t);toast('Copiado');return}
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copiado'),()=>toast('Toque e segure no código para copiar'))}
+function mandaTexto(t){if(window.Android&&typeof Android.compartilharTexto==='function'){Android.compartilharTexto(t);return}
+  if(navigator.share)navigator.share({text:t}).catch(()=>{});else copia(t)}
+function quando(ts){if(!ts)return 'nunca';const d=new Date(ts),h=new Date();const mesmo=d.toDateString()===h.toDateString();return (mesmo?'hoje':d.toLocaleDateString('pt-BR'))+' às '+hora(ts)}
+function textoEstado(){if(sincRodando)return ['pend','Sincronizando…'];if(LOC.erro)return ['erro','Sem conexão com o servidor agora ('+LOC.erro+'). Tudo continua salvo aqui e sobe quando der.'];
+  if(pendentes)return ['pend',pendentes+' alteraç'+(pendentes===1?'ão':'ões')+' esperando internet'];return ['','Tudo sincronizado · '+quando(LOC.ultima)]}
+function mostraEstado(){const e=$('#estado');if(!e)return;const [c,t]=textoEstado();e.className='estado '+c;e.innerHTML=`<i></i><span>${esc(t)}</span>`}
+function tConfig(){
+  const m=$('#tela');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
+  const con=!!LOC.token;
+  m.innerHTML=`<div class="titulo"><h2>Configurações</h2></div>
+  <div class="card"><h3 style="font-size:18px">Sincronizar celulares</h3>
+  ${con?`<p style="margin:8px 0 0">Este celular: <b>${esc(LOC.nome||'Celular')}</b> · <span class="tag" style="font-size:13px;margin:0">${PAPEL[LOC.papel]||LOC.papel}</span></p>
+    <div class="estado" id="estado"></div>
+    <button class="btn full" id="sincJa">Sincronizar agora</button>
+    ${admin()?`<button class="btn esc full" id="convida" style="margin-top:10px">Convidar outro celular</button><p class="dica">Gera um código que vale uma vez. Mande pelo WhatsApp; no outro celular é só colar aqui na engrenagem.</p>`:`<p class="dica">Como funcionário você vende, abre e encerra feiras e cadastra produtos. Relatórios e backup ficam só com o administrador.</p>`}
+    <button class="btn cl full" id="desliga" style="margin-top:14px">Desconectar este celular</button>`
+  :`<p class="dica">Ligando a sincronização, todos os celulares da banca trocam produtos, estoque, feiras e vendas sempre que tiverem internet. Sem internet o app funciona igual e as vendas sobem depois. Precisa fazer só uma vez em cada celular.</p>
+    <label for="cv">Código de convite</label><textarea id="cv" placeholder="Cole aqui o código que começa com FM1-" style="min-height:64px"></textarea>
+    <details style="margin-top:10px"><summary style="font-weight:600;color:var(--mata);padding:6px 0">Primeiro celular: tenho o endereço do servidor e a senha</summary>
+    <label for="url">Endereço do servidor</label><input id="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec">
+    <label for="sen">Senha</label><input id="sen" autocomplete="off" placeholder="senha de administrador ou de funcionário">
+    <p class="dica">O endereço e as senhas são criados uma vez só, na planilha Google. O passo a passo está no arquivo COMO_ATIVAR_SINCRONIZACAO.txt.</p></details>
+    <label for="nm">Nome deste celular</label><input id="nm" value="${esc(LOC.nome)}" placeholder="Ex.: Celular da Ana">
+    <button class="btn full" id="conecta" style="margin-top:14px">Conectar</button>`}
+  </div>
+  <div class="card"><h3 style="font-size:18px">Sobre</h3><p class="dica">Recanto Mazomba · caixa da feira · versão ${VERSAO}</p></div>`;
+  if(con){mostraEstado();$('#sincJa').onclick=()=>{LOC.erro='';sincroniza()};
+    const cv=$('#convida');if(cv)cv.onclick=convida;
+    $('#desliga').onclick=desconecta}
+  else $('#conecta').onclick=()=>conecta($('#cv').value,$('#url').value,$('#sen').value,$('#nm').value.trim());
+}
+async function conecta(convite,url,senha,nome){
+  let c;const cv=lerConvite(convite)||lerConvite(url);
+  if(cv){url=cv.u;c=cv.c}else{url=String(url||convite||'').trim();c=String(senha||'').trim()}
+  if(!/^https:\/\/\S+$/.test(url)){toast(convite.trim()?'Código de convite incompleto: copie de novo a mensagem inteira':'Cole o código de convite (FM1-…)');return}
+  if(!c){toast('Digite a senha');return}
+  nome=nome||'Celular '+LOC.aparelho.slice(-4).toUpperCase();
+  const b=$('#conecta');b.disabled=true;b.textContent='Conectando…';
+  let r;try{r=await chama(url,{acao:'parear',codigo:c,nome,aparelho:LOC.aparelho,versao:VERSAO})}catch(e){toast('Não consegui falar com o servidor. Confira a internet.');b.disabled=false;b.textContent='Conectar';return}
+  b.disabled=false;b.textContent='Conectar';
+  if(!r||!r.ok){toast((r&&r.msg)||'Código ou senha não aceitos');return}
+  let juntar=false;
+  if(P.length||V.length||D.length){juntar=await escolhe('Este celular já tem dados',`Aqui há ${P.length} produto(s) e ${V.length} venda(s). O que fazer com eles?`,[['juntar','Juntar com os do servidor','btn'],['apagar','Apagar daqui e usar só os do servidor','ter'],[null,'Cancelar']]);
+    if(juntar===null)return;
+    if(juntar==='apagar'){for(const s of ['produtos','vendas','dias','movs','fila'])await limpa(s);P=[];V=[];D=[];M=[];S.cart={};S.precos={}}
+    juntar=juntar==='juntar'}
+  Object.assign(LOC,{url,token:r.token,papel:r.papel,nome:r.nome||nome,desde:0,erro:'',ultima:0});await grava('cfg',LOC);
+  if(juntar)await enfileiraTudo();
+  render();toast('Conectado como '+(PAPEL[r.papel]||r.papel));await sincroniza();
+}
+function convida(){
+  folha(`<h3>Convidar outro celular</h3><p class="dica">Escolha o que o outro celular poderá fazer.</p><div class="seg" style="grid-template-columns:1fr 1fr" id="pp"><button data-p="funcionario" class="on">Funcionário</button><button data-p="admin">Administrador</button></div>
+  <p class="dica" id="pdica"></p><div id="res"></div><div class="acoes"><button class="btn cl" data-x>Fechar</button><button class="btn" data-ok>Gerar código</button></div>`,(el,fecha)=>{
+    let papel='funcionario';const dica=()=>el.querySelector('#pdica').textContent=papel==='admin'?'Administrador vê tudo: vendas, relatórios, backup e pode convidar outros.':'Funcionário vende, abre e encerra feiras. Não vê relatórios nem backup.';dica();
+    el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{papel=b.dataset.p;el.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===b));dica();el.querySelector('#res').innerHTML=''});
+    el.querySelector('[data-x]').onclick=fecha;
+    const ok=el.querySelector('[data-ok]');ok.onclick=async()=>{ok.disabled=true;ok.textContent='Gerando…';let r;
+      try{r=await chama(LOC.url,{acao:'convite',token:LOC.token,papel})}catch(e){r={ok:false,msg:'Sem internet agora. Para gerar o convite precisa estar conectado.'}}
+      ok.disabled=false;ok.textContent='Gerar outro';
+      if(!r.ok){el.querySelector('#res').innerHTML=`<p class="ruim">${esc(r.msg||'Não deu certo')}</p>`;return}
+      const cod=fazConvite(LOC.url,r.codigo);const msg=`Convite para o app Feira Mazomba (${PAPEL[papel].toLowerCase()}). Abra o app, toque na engrenagem lá em cima e cole este código. Vale uma vez, por 7 dias:\n\n${cod}`;
+      el.querySelector('#res').innerHTML=`<div class="codigo">${esc(cod)}</div><div class="row" style="margin-top:10px"><button class="btn cl" data-cp>Copiar</button><button class="btn esc" data-env>Enviar (WhatsApp…)</button></div>`;
+      el.querySelector('[data-cp]').onclick=()=>copia(cod);el.querySelector('[data-env]').onclick=()=>mandaTexto(msg)}})
+}
+async function desconecta(){
+  const func=LOC.papel==='funcionario';
+  if(func&&pendentes){toast('Ainda há vendas que não subiram. Sincronize antes de desconectar.');return}
+  const ok=await pergunta('Desconectar este celular?',func?'Os produtos, feiras e vendas serão apagados deste celular (continuam no servidor e nos outros celulares).':pendentes?`Atenção: ${pendentes} alteração(ões) ainda não subiram e ficarão só aqui. Os dados continuam neste celular, mas param de sincronizar.`:'Os dados continuam neste celular, mas param de sincronizar.','Desconectar');
+  if(!ok)return;
+  if(func){for(const s of ['produtos','vendas','dias','movs'])await limpa(s);P=[];V=[];D=[];M=[];S.cart={};S.precos={}}
+  await limpa('fila');pendentes=0;Object.assign(LOC,{token:'',papel:'',url:'',desde:0,erro:'',ultima:0});await grava('cfg',LOC);render();toast('Celular desconectado')
+}
+
+/* ---------- início ---------- */
+(async()=>{await abrirDB();const vivo=x=>!x.apagado;
+  const [p,v,d,mv,c]=await Promise.all([todos('produtos'),todos('vendas'),todos('dias'),todos('movs'),todos('cfg')]);
+  P=p.filter(vivo);V=v.filter(vivo);D=d.filter(vivo);M=mv.filter(vivo);
+  CFG=c.find(x=>x.id==='cfg')||CFG;LOC=Object.assign(LOC,c.find(x=>x.id==='local')||{});
+  if(!LOC.aparelho){LOC.aparelho=uid()+Math.random().toString(36).slice(2,6);await grava('cfg',LOC)}
+  if(!LOC.migrou){await migraEstoque(P,V);LOC.migrou=1;await grava('cfg',LOC)}
+  if(!db)toast('Atenção: este navegador não guarda dados. Use o app instalado.');
+  await contaFila();
+  vai(aberto()||!P.length?'vender':'feira');
+  if(navigator.storage&&navigator.storage.persist)try{navigator.storage.persist()}catch(e){}
+  if(LOC.token)sincroniza();
+  setInterval(()=>{if(LOC.token&&!sincRodando)sincroniza();if(renderPendente)reRender()},60000);
+  addEventListener('online',()=>agendaSinc(500));
+})();
+window.aoVoltar=()=>{if(LOC.token)agendaSinc(300)};
+/* versão iPhone (app de tela de início): funciona sem internet e mostra como instalar */
+if(!window.Android&&(location.protocol==='https:'||location.hostname==='localhost')&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.aoVoltar()});
+(()=>{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;const inst=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  if(!ios||inst||window.Android)return;let vis=0;try{vis=+localStorage.getItem('dicaIOS')||0}catch(e){}if(vis>=3)return;try{localStorage.setItem('dicaIOS',vis+1)}catch(e){}
+  setTimeout(()=>folha(`<h3>Instale no iPhone</h3><p>Para o app funcionar sem internet e não perder os dados, coloque-o na Tela de Início:</p><ol style="padding-left:20px;line-height:1.7"><li>Toque em <b>Compartilhar</b> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg> na barra do Safari</li><li>Escolha <b>Adicionar à Tela de Início</b></li><li>Toque em <b>Adicionar</b> e abra pelo ícone do passarinho</li></ol><p class="dica">Use sempre pelo ícone. Aberto direto no Safari, o iPhone pode apagar os dados depois de alguns dias sem uso.</p><div class="acoes"><button class="btn" data-x>Entendi</button></div>`,(el,fecha)=>{el.querySelector('[data-x]').onclick=fecha}),800)})();
+window.voltar=()=>{const f=document.querySelector('.fundo');if(f){f.remove();return true}if(S.tela!=='vender'){vai('vender');return true}return false};
+}
+</script>
+</body>
+</html>
